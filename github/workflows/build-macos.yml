@@ -1,0 +1,27 @@
+name: Build macOS
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 3
+
+      - name: Upload plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: RED-PAD-macOS
+          path: |
+            build/RedPad_artefacts/Release/VST3/**
+            build/RedPad_artefacts/Release/AU/**
+            build/RedPad_artefacts/Release/Standalone/**
+          if-no-files-found: error
